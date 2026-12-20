@@ -29,8 +29,8 @@ CFG="package/base-files/files/bin/config_generate"
 
 if [ -f "$CFG" ]; then
   sed -i "s/option timezone.*/option timezone 'CST-8'/" "$CFG"
-  sed -i "s/option zonename.*/option zonename 'Asia\/Shanghai'/" "$CFG"
-  echo "✅ config_generate 默认时区 -> CST-8 / Asia/Shanghai"
+  sed -i "s/option zonename.*/option zonename 'Asia\/Taipei'/" "$CFG"
+  echo "✅ config_generate 默认时区 -> CST-8 / Asia/Taipei"
 else
   echo "::warning::未找到 $CFG，跳过默认值修改"
 fi
