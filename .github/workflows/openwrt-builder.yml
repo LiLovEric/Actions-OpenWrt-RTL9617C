@@ -714,7 +714,6 @@ jobs:
     - name: Compile the firmware
       id: compile
       run: |
-        set -e
         cd openwrt
 
         # ---- 确保 rtl9617c-pon-control 能找到 Rust ----
@@ -736,17 +735,20 @@ jobs:
         rustup target list --installed | grep aarch64 || true
 
         echo "$(nproc) thread compile"
-        # 把变量显式传给 make，避免子进程丢环境
+        # 注意：整条 make 链必须写在同一条命令里，每一行末尾都要有 \
+        # 不要用 set -e，否则第一个 make 失败会直接退出，|| 兜底无效
         make -j"$(nproc)" \
           RTL9617C_CARGO="$RTL9617C_CARGO" \
           RTL9617C_RUSTUP="$RTL9617C_RUSTUP" \
-          RTL9617C_USE_HOST_RUST=1
+          RTL9617C_USE_HOST_RUST=1 \
         || make -j1 \
           RTL9617C_CARGO="$RTL9617C_CARGO" \
           RTL9617C_RUSTUP="$RTL9617C_RUSTUP" \
+          RTL9617C_USE_HOST_RUST=1 \
         || make -j1 V=s \
           RTL9617C_CARGO="$RTL9617C_CARGO" \
-          RTL9617C_RUSTUP="$RTL9617C_RUSTUP"
+          RTL9617C_RUSTUP="$RTL9617C_RUSTUP" \
+          RTL9617C_USE_HOST_RUST=1
 
         echo "status=success" >> "$GITHUB_OUTPUT"
         grep -oE '^CONFIG_TARGET_DEVICE_[A-Za-z0-9_]+_DEVICE_[A-Za-z0-9_.-]+=y' .config \
