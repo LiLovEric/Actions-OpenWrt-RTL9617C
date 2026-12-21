@@ -22,6 +22,10 @@ kmod-nft-tproxy
 kmod-nf-flow
 kmod-nft-offload
 kmod-tcp-bbr
+kmod-nft-queue
+kmod-nfnetlink-queue
+kmod-sched-bpf
+kmod-veth
 
 # 防撞车
 !frpc
