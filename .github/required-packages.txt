@@ -9,7 +9,7 @@ luci-app-rtl9617c-pe
 luci-app-openclash
 luci-app-adguardhome-lite
 
-# OpenClash /基础链路
+# OpenClash / 基础链路
 bash
 curl
 ca-bundle
@@ -24,7 +24,7 @@ kmod-nft-offload
 kmod-tcp-bbr
 kmod-nfnetlink-queue
 
-# honk /依赖项
+# honk / 依赖
 honk
 luci-app-honk
 kmod-sched-core
