@@ -41,6 +41,46 @@ clone() {  # clone <url> <dir> [branch]
 # ---------------------------------------------------------
 ADD_OPENCLASH=true
 ADD_ADGUARDHOME_LITE=true
+ADD_HONK=true
+
+# ---------------------------------------------------------
+# Honk（kenzok8/openwrt-honk）
+# 仓库根下有 honk/、luci-app-honk/，挪到 package/custom
+# 预编译核心从 GitHub Releases 下载，不需要本机编 Rust
+# ---------------------------------------------------------
+if [ "$ADD_HONK" = "true" ]; then
+  if clone https://github.com/kenzok8/openwrt-honk "$PKG_DIR/openwrt-honk" main; then
+    rm -rf "$PKG_DIR/honk" "$PKG_DIR/luci-app-honk"
+    mv "$PKG_DIR/openwrt-honk/honk" "$PKG_DIR/honk"
+    mv "$PKG_DIR/openwrt-honk/luci-app-honk" "$PKG_DIR/luci-app-honk"
+    rm -rf "$PKG_DIR/openwrt-honk"
+    if [ ! -f "$PKG_DIR/honk/Makefile" ] || [ ! -f "$PKG_DIR/luci-app-honk/Makefile" ]; then
+      echo "::error::honk 或 luci-app-honk 的 Makefile 不存在"
+      exit 1
+    fi
+    echo "✅ 已就绪: honk + luci-app-honk"
+  else
+    echo "::error::openwrt-honk 拉取失败"
+    exit 1
+  fi
+
+  # v2ray-geoip / v2ray-geosite（honk DEPENDS 需要）
+  # 来自 kenzok8/small 的 v2ray-geodata
+  if clone https://github.com/kenzok8/small "$PKG_DIR/small-tmp" master; then
+    if [ -d "$PKG_DIR/small-tmp/v2ray-geodata" ]; then
+      rm -rf "$PKG_DIR/v2ray-geodata"
+      mv "$PKG_DIR/small-tmp/v2ray-geodata" "$PKG_DIR/v2ray-geodata"
+      echo "✅ 已就绪: v2ray-geodata"
+    else
+      echo "::warning::small 里未找到 v2ray-geodata，请确认目录名"
+      ls "$PKG_DIR/small-tmp" | head -30
+    fi
+    rm -rf "$PKG_DIR/small-tmp"
+  else
+    echo "::error::kenzok8/small 拉取失败（geo 数据）"
+    exit 1
+  fi
+fi
 
 # ---------------------------------------------------------
 # OpenClash（vernesong/OpenClash）
@@ -90,6 +130,10 @@ fi
 # ---------------------------------------------------------
 # 校验
 # ---------------------------------------------------------
+if [ "$ADD_HONK" = "true" ]; then
+  [ -f "$PKG_DIR/honk/Makefile" ] || { echo "::error::honk 未拉到"; exit 1; }
+  [ -f "$PKG_DIR/luci-app-honk/Makefile" ] || { echo "::error::luci-app-honk 未拉到"; exit 1; }
+fi
 if [ "$ADD_OPENCLASH" = "true" ] && [ ! -f "$PKG_DIR/luci-app-openclash/Makefile" ]; then
   echo "::error::luci-app-openclash 未拉到"
   exit 1
